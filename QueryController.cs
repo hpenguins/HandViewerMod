@@ -118,13 +118,15 @@ namespace HandViewerMod
         public int Revision { get; private set; }
         public bool Running => request != null;
         public bool IsStale { get; private set; }
+        public bool HasError { get; private set; }
+        public long LastSampledAtMs { get; private set; }
         public HandQueryController(Func<string, IHandRequest> start) { this.start = start; }
 
         public void SetRoom(string id, string watchCode, long now)
         {
             if (room == id && code == watchCode) return;
             DisposeRequest();
-            room = id; code = watchCode; Snapshot = null; IsStale = false; failures = 0; retryAt = 0;
+            room = id; code = watchCode; Snapshot = null; IsStale = false; HasError = false; LastSampledAtMs = 0; failures = 0; retryAt = 0;
             dirty = viewing && !string.IsNullOrEmpty(id) && !string.IsNullOrEmpty(watchCode);
             due = now;
             Status = !viewing ? CollapsedStatus : dirty ? WaitingRefreshStatus : WaitingRoomStatus;
@@ -188,7 +190,7 @@ namespace HandViewerMod
                         try
                         {
                             Snapshot = HandSnapshot.Parse(text, room);
-                            IsStale = dirty; failures = 0; retryAt = now + 1500; Status = "已采样"; Revision++;
+                            IsStale = dirty; HasError = false; LastSampledAtMs = now; failures = 0; retryAt = now + 1500; Status = "已采样"; Revision++;
                         }
                         catch
                         {
@@ -246,10 +248,10 @@ namespace HandViewerMod
         long Backoff() { return Math.Min(60000, 2000L << Math.Min(5, failures)); }
         void Fail(long now, long delay, string message)
         {
-            failures++; dirty = true; IsStale = Snapshot != null; retryAt = now + delay;
+            failures++; dirty = true; IsStale = Snapshot != null; HasError = true; retryAt = now + delay;
             Status = message + (Snapshot == null ? "（稍后重试）" : "（显示旧快照，稍后重试）"); Revision++;
         }
         void DisposeRequest() { try { request?.Dispose(); } catch { } request = null; }
-        public void Dispose() { DisposeRequest(); Snapshot = null; room = code = null; dirty = false; }
+        public void Dispose() { DisposeRequest(); Snapshot = null; HasError = false; LastSampledAtMs = 0; room = code = null; dirty = false; }
     }
 }

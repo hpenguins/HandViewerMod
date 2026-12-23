@@ -1,0 +1,46 @@
+{
+  "_comments": {
+    "Enabled": {
+      "zh-Hans": "总开关：关闭后不查询也不显示手牌列表。",
+      "zh-Hant": "總開關：關閉後不查詢也不顯示手牌清單。",
+      "en": "Master switch: disables hand queries and the hand list when off.",
+      "ja": "全体スイッチ：オフにすると手札の取得と一覧表示を行いません。"
+    },
+    "AutoRefresh": {
+      "zh-Hans": "手牌展开可见时自动查询；关闭后只在手动刷新时查询。",
+      "zh-Hant": "手牌展開可見時自動查詢；關閉後只在手動重新整理時查詢。",
+      "en": "Automatically query while the hand is expanded; when off, only manual refreshes query.",
+      "ja": "手札を展開して表示している間だけ自動取得します。オフでは手動更新時のみ取得します。"
+    },
+    "ServiceUrl": {
+      "zh-Hans": "手牌查询服务地址，默认 https://astralpartycards.hiynet.com/ 。",
+      "zh-Hant": "手牌查詢服務位址，預設 https://astralpartycards.hiynet.com/ 。",
+      "en": "Hand query service URL (default: https://astralpartycards.hiynet.com/).",
+      "ja": "手札検索サービスの URL（既定: https://astralpartycards.hiynet.com/）。"
+    },
+    "TimeoutSeconds": {
+      "zh-Hans": "单次查询超时秒数，范围 5–60，默认 20。",
+      "zh-Hant": "單次查詢逾時秒數，範圍 5–60，預設 20。",
+      "en": "Query timeout in seconds (5–60, default 20).",
+      "ja": "1 回の取得タイムアウト秒数（5～60、既定 20）。"
+    },
+    "DoubleRow": {
+      "zh-Hans": "手牌列表使用双排显示。",
+      "zh-Hant": "手牌清單使用雙排顯示。",
+      "en": "Show the hand list in two rows.",
+      "ja": "手札一覧を 2 段で表示します。"
+    },
+    "AutoCollapseSeconds": {
+      "zh-Hans": "手牌展开后自动收回的秒数；0 表示不自动收回，默认 5。",
+      "zh-Hant": "手牌展開後自動收回的秒數；0 表示不自動收回，預設 5。",
+      "en": "Seconds before the hand list collapses automatically; 0 disables it (default 5).",
+      "ja": "手札一覧を自動で閉じるまでの秒数。0 で無効（既定 5）。"
+    },
+    "AutoExpandOnEnter": {
+      "zh-Hans": "进入对局后自动展开他人手牌（不含自己的），每局只展开一次；配置了自动收回（AutoCollapseSeconds 大于 0）时自动展开的手牌展示 30 秒后自动收回，未配置自动收回时不自动收回，默认关闭。",
+      "zh-Hant": "進入對局後自動展開他人手牌（不含自己的），每局只展開一次；有配置自動收回（AutoCollapseSeconds 大於 0）時自動展開的手牌展示 30 秒後自動收回，未配置自動收回時不自動收回，預設關閉。",
+      "en": "Automatically expand other players' hands (never your own) once per match when entering; when auto-collapse is enabled (AutoCollapseSeconds > 0) the auto-expanded hands collapse after 30 seconds, otherwise they stay open (default off).",
+      "ja": "対局開始時に他プレイヤーの手札を自動で展開します（自分の手札は除く）。1 対局につき 1 回のみ。自動で閉じる（AutoCollapseSeconds > 0）が有効な場合は 30 秒後に自動で閉じ、無効な場合は閉じません（既定: オフ）。"
+    }
+  }
+}

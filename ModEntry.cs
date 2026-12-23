@@ -31,18 +31,18 @@ namespace HandViewerMod
         int lastQueryRevision = -1;
         public static void Main() { SdkManifest.ExportSidecar(); Run(new ModEntry(), tag: "HandViewer"); }
         public override string Name => "手牌查看";
-        public const string ModVersion = "1.2.1";
+        public const string ModVersion = "1.4.5";
         public const string UserAgent = "AstralParty.Toys Mod/" + ModVersion + " (HandViewerMod)";
         public override string Version => ModVersion;
         public override void OnInitialize()
         {
             ReadConfig(isInitial: true);
-            query = new HandQueryController(code => new UnityHandRequest(endpoint, code, timeout));
+            query = new HandQueryController(code => new UnityHandRequest(endpoint, code, timeout, DetectServerRegion()));
             ui = new HandViewerUi(query, doubleRow, autoCollapseSeconds, autoExpandOnEnter);
             GameEvents.HandChanged += HandChanged;
             GameEvents.HeroAttrUpdated += AttrChanged;
             SdkLog.Info("HandViewer", "已启用：手牌展开可见时查询，全部收起后暂停；自动收回 " + autoCollapseSeconds + " 秒（0 为不收回）"
-                + "；进房自动展开 " + (autoExpandOnEnter ? "开" : "关") + "；观战码不写日志。");
+                + "；进房自动展开 " + (autoExpandOnEnter ? "开" : "关") + "；区服 " + DetectServerRegion() + "；观战码不写日志。");
         }
 
         private void ReadConfig(bool isInitial = false)
@@ -85,7 +85,7 @@ namespace HandViewerMod
             bool queryReplaced = endpoint != oldEndpoint || timeout != oldTimeout || query == null;
             if (queryReplaced)
             {
-                query = new HandQueryController(code => new UnityHandRequest(endpoint, code, timeout));
+                query = new HandQueryController(code => new UnityHandRequest(endpoint, code, timeout, DetectServerRegion()));
                 lastQueryRevision = -1;
             }
 
@@ -113,7 +113,7 @@ namespace HandViewerMod
         {
             if (!enabled || query == null) return;
             long now = Now;
-            if (now >= nextPoll)
+            if (now >= nextPoll || ui.ConsumePollRequest())
             {
                 nextPoll = now + 250;
                 string roomId = null, code = null;
@@ -170,8 +170,28 @@ namespace HandViewerMod
             if (lastQueryRevision != query.Revision)
             {
                 lastQueryRevision = query.Revision;
+                nextPoll = now;
                 SdkLog.Info("HandViewer", "[query] " + query.Status);
             }
+        }
+        static string DetectServerRegion()
+        {
+            try
+            {
+                var token = LoginServiceHelper.connectToken;
+                if (token != null)
+                {
+                    if (token.Auth == AuthType.Abroad) return "abroad";
+                    if (token.Auth == AuthType.China) return "china";
+                }
+            }
+            catch { }
+            try
+            {
+                if (Core.GameSettings.COUNTRY == 0) return "abroad";
+            }
+            catch { }
+            return "china";
         }
         public override void OnUnload()
         {

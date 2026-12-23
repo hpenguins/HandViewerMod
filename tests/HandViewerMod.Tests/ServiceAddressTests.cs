@@ -14,6 +14,16 @@ namespace HandViewerMod.Tests
             => Assert.Equal(expected, ServiceAddress.QueryUrl(address, "a&b"));
 
         [Theory]
+        [InlineData(null, "https://example.com/query?id=a%26b")]
+        [InlineData("", "https://example.com/query?id=a%26b")]
+        [InlineData("china", "https://example.com/query?id=a%26b")]
+        [InlineData("cn", "https://example.com/query?id=a%26b")]
+        [InlineData("abroad", "https://example.com/query?id=a%26b&region=abroad")]
+        [InlineData("INT", "https://example.com/query?id=a%26b&region=abroad")]
+        public void AppendsAbroadRegionOnlyForInternationalServers(string region, string expected)
+            => Assert.Equal(expected, ServiceAddress.QueryUrl("https://example.com/", "a&b", region));
+
+        [Theory]
         [InlineData("file:///C:/test")]
         [InlineData("ftp://example.com")]
         [InlineData("http://user:password@example.com")]

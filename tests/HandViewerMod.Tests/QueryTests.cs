@@ -151,6 +151,32 @@ namespace HandViewerMod.Tests
             controller.Tick(3501); Assert.Equal(2, calls);
             controller.Tick(3502); controller.Tick(3503);
             Assert.Equal(3, calls); Assert.Equal("已采样", controller.Status); Assert.False(controller.IsStale);
+            Assert.False(controller.HasError); Assert.Equal(3503, controller.LastSampledAtMs);
+        }
+        [Fact] public void ErrorStateAndSampleTimestampAreTrackedAcrossSuccessAndFailure()
+        {
+            int calls = 0;
+            using var controller = new HandQueryController(_ => new Request
+            {
+                Done = true,
+                Code = ++calls == 2 ? 503 : 200,
+                Text = calls == 2 ? "" : Valid
+            });
+            controller.SetViewing(true, 0); controller.SetRoom(Room, "test", 0);
+            Assert.Equal(0, controller.LastSampledAtMs);
+            Assert.False(controller.HasError);
+
+            controller.Tick(100); controller.Tick(110);
+            Assert.Equal(110, controller.LastSampledAtMs);
+            Assert.False(controller.HasError);
+
+            controller.Refresh(2000); controller.Tick(2000); controller.Tick(2010);
+            Assert.True(controller.HasError);
+            Assert.Equal(110, controller.LastSampledAtMs);
+
+            controller.SetRoom(Room, "other", 3000);
+            Assert.False(controller.HasError);
+            Assert.Equal(0, controller.LastSampledAtMs);
         }
         [Fact] public void ServerMessageIsBoundedAndControlCharactersAreRemoved()
         {

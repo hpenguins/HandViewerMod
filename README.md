@@ -66,8 +66,8 @@ CesiumLoader 的独立模组：在派对 PVE（MapType 4 / 12）对局中，从�
 
 ## 数据来源与隐私
 
-- 手牌由官方 PVE 观战流程取得：模组把当前对局的观战码发给 `ServiceUrl` 指向的查询服务，由该服务返回整房手牌快照。
-- 观战码不写入日志，也不会出现在 HUD 上。若不需要该服务，把 `ServiceUrl` 指向自建实现即可；服务地址支持 HTTP，但局域网/明文地址仅适合在可信任网络中使用。
+- 手牌由官方 PVE 观战流程取得：模组把当前对局的观战码发给 `ServiceUrl` 指向的查询服务（国际服客户端自动附带 `region=abroad`，国服保持默认），由该服务返回整房手牌快照。
+- 观战码不写入日志，也不会出现在 HUD 上。如需自建查询服务（支持 Docker Compose 与 Windows x64 便携自部署，支持国服与国际服多账号池），见自部署项目仓库：[AstralPartySpectator](https://github.com/aspatoys/AstralPartySpectator)，部署后将配置中的 `ServiceUrl` 指向自建地址即可；服务地址支持 HTTP，但局域网/明文地址仅适合在可信任网络中使用。
 - 模组只读取游戏状态并绘制 UI，不修改牌序、牌堆或对局结果。
 
 ## 从源码构建

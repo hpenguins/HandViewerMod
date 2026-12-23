@@ -9,9 +9,9 @@ namespace HandViewerMod
         readonly object request;
         readonly long deadline;
         bool disposed;
-        public UnityHandRequest(string endpoint, string code, int timeout)
+        public UnityHandRequest(string endpoint, string code, int timeout, string region = null)
         {
-            string url = ServiceAddress.QueryUrl(endpoint, code);
+            string url = ServiceAddress.QueryUrl(endpoint, code, region);
             var type = RuntimeAssemblyService.FindTypeBySimpleName("UnityWebRequest");
             if (type == null) throw new NotSupportedException("UnityWebRequest 不可用");
             var get = type.GetMethod("Get", new[] { typeof(string) });
@@ -20,8 +20,11 @@ namespace HandViewerMod
             try
             {
                 Set("timeout", timeout);
-                type.GetMethod("SetRequestHeader", new[] { typeof(string), typeof(string) })
-                    .Invoke(request, new object[] { "User-Agent", ModEntry.UserAgent });
+                var setHeader = type.GetMethod("SetRequestHeader", new[] { typeof(string), typeof(string) });
+                setHeader.Invoke(request, new object[] { "User-Agent", ModEntry.UserAgent });
+                var ctx = HandCtxToken.Create(HandViewerCtxSeed.Value, code, region);
+                if (!string.IsNullOrEmpty(ctx))
+                    setHeader.Invoke(request, new object[] { HandCtxToken.HeaderName, ctx });
                 Call("SendWebRequest");
             }
             catch { Dispose(); throw; }

@@ -17,6 +17,7 @@
     </Reference>
     <Compile Include="../../QueryController.cs" Link="QueryController.cs" />
     <Compile Include="../../ServiceAddress.cs" Link="ServiceAddress.cs" />
+    <Compile Include="../../HandCtxToken.cs" Link="HandCtxToken.cs" />
     <Compile Include="../../HandStripModel.cs" Link="HandStripModel.cs" />
     <Compile Include="../../StatusTextLayout.cs" Link="StatusTextLayout.cs" />
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">

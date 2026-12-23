@@ -34,4 +34,15 @@
     <None Remove="tests\**" />
     <None Update="HandViewerMod.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <Target Name="GenerateCtxSeed" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <_CtxSeed>$(HandViewerCtxSeed)</_CtxSeed>
+      <_CtxSeed Condition="'$(_CtxSeed)' == ''">$(HANDVIEWER_CTX_SEED)</_CtxSeed>
+      <_CtxSeedFile>$(IntermediateOutputPath)HandViewerCtxSeed.g.cs</_CtxSeedFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_CtxSeedFile)" Overwrite="true" Lines="namespace HandViewerMod { internal static class HandViewerCtxSeed { internal const string Value = &quot;$(_CtxSeed)&quot;%3B } }" />
+    <ItemGroup>
+      <Compile Include="$(_CtxSeedFile)" />
+    </ItemGroup>
+  </Target>
 </Project>

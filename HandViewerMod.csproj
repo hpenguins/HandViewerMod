@@ -6,11 +6,12 @@
     <AssemblyName>HandViewerMod</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
-    <!-- SDK 与游戏程序集都由 tools\fetch-refs.ps1 放进 refs\，不入库 -->
+    <!-- SDK、分析器与游戏程序集由 apcsm refs 或 tools\fetch-refs.ps1 放进 refs\，不入库 -->
     <Reference Include="CesiumLoader.SDK">
       <HintPath>$(CesiumSdkDir)CesiumLoader.SDK.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Analyzer Include="$(CesiumSdkDir)CesiumLoader.Analyzers.dll" Condition="Exists('$(CesiumSdkDir)CesiumLoader.Analyzers.dll')" />
     <Reference Include="AstralParty.Runtime">
       <HintPath>$(GameRefsDir)AstralParty.Runtime.dll</HintPath>
       <Private>false</Private>

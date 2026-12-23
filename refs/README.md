@@ -1,11 +1,13 @@
 # refs
 
-编译期引用的程序集目录，内容来自 `tools\fetch-refs.ps1`，不入库。
+编译期引用的程序集目录，内容来自 `apcsm refs` 或 `tools\fetch-refs.ps1`，不入库。
 
 ```text
 refs\
-  CesiumLoader.SDK.dll   来自 CesiumLoader Release 的 cesium-sdk-tools.zip
-  CesiumLoader.SDK.pdb   可选，SDK 符号
+  CesiumLoader.SDK.dll       来自 CesiumLoader Release 的 cesium-sdk-tools.zip
+  CesiumLoader.SDK.xml       可选，SDK XML 注释文档
+  CesiumLoader.SDK.pdb       可选，SDK 符号
+  CesiumLoader.Analyzers.dll Roslyn 编译期静态分析器
   game\
     AstralParty.Runtime.dll
     Google.Protobuf.Runtime.dll

@@ -72,30 +72,33 @@ CesiumLoader 的独立模组：在派对 PVE（MapType 4 / 12）对局中，从�
 
 ## 从源码构建
 
-编译期引用的 `CesiumLoader.SDK.dll` 与游戏程序集不随仓库分发，需要先准备：
+编译期引用的 `CesiumLoader.SDK.dll`、`CesiumLoader.Analyzers.dll` 与游戏程序集不随仓库分发。推荐使用官方 CLI [`apcsm`](https://www.nuget.org/packages/apcsm) 一键准备引用、构建、预检并打包：
+
+```powershell
+dotnet tool install -g apcsm
+apcsm refs
+apcsm build -c Release
+apcsm check
+dotnet test tests\HandViewerMod.Tests\HandViewerMod.Tests.csproj -c Release
+apcsm package --stable-alias -o dist -c Release
+```
+
+如果不安装 `apcsm`，也可运行仓库自带脚本拉取最新引用并直接调用 `dotnet` 构建（本机已有 CesiumLoader 仓库时可加 `-Source` 离线复制）：
 
 ```powershell
 pwsh -NoProfile -File tools\fetch-refs.ps1
-```
+# 或离线复制：
+# pwsh -NoProfile -File tools\fetch-refs.ps1 -Source C:\src\Study\astralparty\modding\msvc
 
-脚本默认从 CesiumLoader 仓库与 Release 拉取，并按 `sources.json` 校验游戏程序集的 SHA256。已经在本机 clone 了 CesiumLoader 时，可以离线直接复制：
-
-```powershell
-pwsh -NoProfile -File tools\fetch-refs.ps1 -Source C:\src\Study\astralparty\modding\msvc
-```
-
-随后编译：
-
-```powershell
 dotnet build HandViewerMod.csproj -c Release
 dotnet test tests\HandViewerMod.Tests\HandViewerMod.Tests.csproj -c Release
 ```
 
-产物在 `bin\Release\netstandard2.0\`，取 `HandViewerMod.dll`、`HandViewerMod.json`（以及可选的 `.pdb`）放进 `mods\HandViewerMod\` 即可。自备游戏程序集时可用 `CESIUM_GAME_REFS` 环境变量或 `-p:GameRefsDir=` 指定目录。
+产物在 `bin\Release\netstandard2.0\`（或 `dist\HandViewerMod-<版本>.zip`），取 `HandViewerMod.dll`、`HandViewerMod.json`、`config.json`（以及可选的 `.pdb`）放进 `mods\HandViewerMod\` 即可。自备游戏程序集时可用 `CESIUM_GAME_REFS` 环境变量或 `-p:GameRefsDir=` 指定目录。
 
 ## 发布
 
-推 `v*` 标签会触发 GitHub Actions：准备引用程序集、编译、打包成含 `HandViewerMod\` 目录的 zip，并创建对应版本的 Release。标签版本必须与 `HandViewerMod.json` 的 `version` 一致。
+推 `v*` 标签会触发 GitHub Actions：通过 `apcsm` 拉取最新 CesiumLoader 引用与分析器、校验 sidecar 与配置同步、编译并运行静态预检与单元测试、打包成含 `HandViewerMod\` 目录的 zip（含固定别名 `HandViewerMod.zip`），并创建对应版本的 Release。标签版本必须与 `HandViewerMod.json` 的 `version` 一致。
 
 ## 许可
 
